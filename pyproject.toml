@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "playgraph"
+version = "0.1.0"
+description = "Define LangGraph orchestrations in YAML and generate runnable Python code."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.5",
+    "PyYAML>=6.0",
+    "Jinja2>=3.1",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+# Needed only to *run* generated graphs, not to generate them.
+run = ["langgraph>=0.2"]
+# The Dash authoring UI (implies running, so it bundles langgraph too).
+ui = ["dash>=2.16", "langgraph>=0.2"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+playgraph = "playgraph.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["playgraph"]

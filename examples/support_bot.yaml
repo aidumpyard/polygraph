@@ -1,0 +1,48 @@
+name: support_bot
+description: Classify an incoming support request and route it to a handler.
+
+state:
+  fields:
+    messages:
+      type: list
+      reducer: add
+    category:
+      type: str
+    resolved:
+      type: bool
+
+nodes:
+  - name: classify
+    description: Decide which queue the request belongs to.
+    code: |
+      text = state["messages"][-1] if state["messages"] else ""
+      category = "billing" if "invoice" in text.lower() else "general"
+      return {"category": category}
+
+  - name: handle_billing
+    description: Resolve a billing question.
+    code: |
+      return {"messages": ["Routed to billing team."], "resolved": True}
+
+  - name: handle_general
+    description: Resolve a general question.
+    code: |
+      return {"messages": ["Routed to general support."], "resolved": True}
+
+edges:
+  - from: START
+    to: classify
+
+  - from: classify
+    condition:
+      code: |
+        return state["category"]
+      routes:
+        billing: handle_billing
+        general: handle_general
+
+  - from: handle_billing
+    to: END
+
+  - from: handle_general
+    to: END
